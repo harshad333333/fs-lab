@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Profile</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>Student Profile</h1>
+
+    <div class="input-container">
+
+        <label>Name:</label>
+        <input type="text" id="name" placeholder="Enter Name">
+
+        <label>Roll Number:</label>
+        <input type="text" id="rollNo" placeholder="Enter Roll Number">
+
+        <label>Department:</label>
+        <input type="text" id="department" placeholder="Enter Department">
+
+        <label>CGPA:</label>
+        <input type="number" id="cgpa" step="0.01" placeholder="Enter CGPA">
+
+        <button id="displayBtn">Display Student Profile</button>
+
+    </div>
+
+    <!-- Profile will be dynamically displayed here -->
+    <div id="profile"></div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
