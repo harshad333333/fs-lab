@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Product Calculator | PBL Part 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-surface: rgba(18, 24, 38, 0.85);
+      --bg-surface-hover: rgba(26, 35, 56, 0.95);
+      --bg-glass: rgba(255, 255, 255, 0.04);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(99, 102, 241, 0.35);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-glow: rgba(99, 102, 241, 0.3);
+      --accent: #06b6d4;
+      --accent-glow: rgba(6, 182, 212, 0.25);
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 30px 20px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .badge-pbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #818cf8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Layout Grid */
+    .calculator-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .calculator-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+
+    .card-title svg {
+      color: var(--primary);
+    }
+
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      color: var(--text-subtle);
+      font-weight: 600;
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    input.has-prefix {
+      padding-left: 36px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    /* Stepper for Quantity */
+    .stepper-control {
+      display: flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .stepper-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      width: 44px;
+      height: 44px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .stepper-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+    }
+
+    .stepper-input {
+      flex: 1;
+      text-align: center;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    /* Discount Quick Pills */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill-btn {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    /* Coupon Input */
+    .coupon-box {
+      display: flex;
+      gap: 10px;
+    }
+
+    .coupon-box input {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .btn-apply {
+      background: var(--bg-surface-hover);
+      border: 1px solid var(--border-highlight);
+      color: var(--accent);
+      padding: 0 20px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-apply:hover {
+      background: var(--accent);
+      color: #0b0f19;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .coupon-status {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    /* Summary Receipt Box */
+    .summary-card {
+      background: linear-gradient(180deg, rgba(24, 32, 50, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .receipt-row.highlight {
+      color: var(--accent);
+    }
+
+    .receipt-row.discount-row {
+      color: var(--success);
+    }
+
+    .receipt-val {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .receipt-val.discount-val {
+      color: var(--success);
+    }
+
+    .receipt-total {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 2px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .receipt-total-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .receipt-total-amount {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 4px 15px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--primary-glow);
+      filter: brightness(1.1);
+    }
+
+    .btn-secondary {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    /* Itemized Cart List */
+    .cart-section {
+      margin-top: 35px;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-subtle);
+      font-weight: 600;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+    }
+
+    td.item-name {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #f87171;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-delete:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    .empty-cart-msg {
+      text-align: center;
+      padding: 25px;
+      color: var(--text-subtle);
+      font-style: italic;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="badge-pbl">PBL Part 2 • Lab Experiment 01</div>
+      <h1>Interactive Product Calculator</h1>
+      <p class="subtitle">Real-time dynamic cost estimator with discount tiers, tax computation, and live itemized billing.</p>
+    </header>
+
+    <div class="calculator-layout">
+      <!-- Configuration / Input Form -->
+      <div class="card">
+        <h2 class="card-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          Product Configuration
+        </h2>
+
+        <!-- Product Selector -->
+        <div class="form-group">
+          <label for="productSelect">Select Product or Template</label>
+          <select id="productSelect">
+            <option value="custom">✏️ Custom Item</option>
+            <option value="laptop" data-price="1199.99">💻 MacBook Pro 14" M3 ($1,199.99)</option>
+            <option value="headphones" data-price="299.50">🎧 Sony WH-1000XM5 ($299.50)</option>
+            <option value="keyboard" data-price="149.00">⌨️ Keychron Q1 Pro Mechanical Keyboard ($149.00)</option>
+            <option value="monitor" data-price="549.99">🖥️ Dell UltraSharp 27" 4K Monitor ($549.99)</option>
+            <option value="mouse" data-price="79.99">🖱️ Logitech MX Master 3S ($79.99)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="productName">Product Name</label>
+          <input type="text" id="productName" value="Custom Gadget" placeholder="e.g. Wireless Gaming Mouse">
+        </div>
+
+        <!-- Unit Price & Currency -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label for="unitPrice">Unit Price</label>
+            <div class="input-wrapper">
+              <span class="input-prefix" id="currencyPrefix">$</span>
+              <input type="number" id="unitPrice" class="has-prefix" value="150" min="0" step="0.01">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="currencySelect">Currency</label>
+            <select id="currencySelect">
+              <option value="$">USD ($)</option>
+              <option value="₹">INR (₹)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quantity Stepper -->
+        <div class="form-group">
+          <label for="quantity">Quantity</label>
+          <div class="stepper-control">
+            <button type="button" class="stepper-btn" id="btnQtyMinus">−</button>
+            <input type="number" id="quantity" class="stepper-input" value="1" min="1" max="999">
+            <button type="button" class="stepper-btn" id="btnQtyPlus">+</button>
+          </div>
+        </div>
+
+        <!-- Discount Selection -->
+        <div class="form-group">
+          <label>Discount Tier (%)</label>
+          <div class="input-wrapper">
+            <input type="number" id="discountPercent" value="10" min="0" max="100" step="1">
+          </div>
+          <div class="pill-group" id="discountPills">
+            <button type="button" class="pill-btn" data-val="0">0%</button>
+            <button type="button" class="pill-btn" data-val="5">5%</button>
+            <button type="button" class="pill-btn active" data-val="10">10%</button>
+            <button type="button" class="pill-btn" data-val="15">15%</button>
+            <button type="button" class="pill-btn" data-val="25">25% (Bulk)</button>
+          </div>
+        </div>
+
+        <!-- Promo Code -->
+        <div class="form-group">
+          <label for="couponCode">Promo Code (Try: <code>SUPER20</code>, <code>WELCOME50</code>, <code>STUDENT15</code>)</label>
+          <div class="coupon-box">
+            <input type="text" id="couponCode" placeholder="Enter coupon code">
+            <button type="button" class="btn-apply" id="btnApplyCoupon">Apply</button>
+          </div>
+          <div class="coupon-status" id="couponStatus"></div>
+        </div>
+
+        <!-- Tax Rate & Shipping -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label for="taxRate">Tax / GST Rate (%)</label>
+            <select id="taxRate">
+              <option value="0">0% (Exempt)</option>
+              <option value="5">5% (Essential)</option>
+              <option value="12">12% (Standard)</option>
+              <option value="18" selected>18% (Goods/Tech)</option>
+              <option value="28">28% (Luxury)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="shippingType">Shipping</label>
+            <select id="shippingType">
+              <option value="0">Free Standard ($0.00)</option>
+              <option value="12">Express 2-Day ($12.00)</option>
+              <option value="25">Next-Day Air ($25.00)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Calculation Breakdown Card -->
+      <div class="card summary-card">
+        <h2 class="card-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          Live Price Estimate
+        </h2>
+
+        <div class="receipt-row">
+          <span>Selected Item</span>
+          <span class="receipt-val" id="summaryProductName">Custom Gadget</span>
+        </div>
+
+        <div class="receipt-row">
+          <span>Base Price × Quantity</span>
+          <span class="receipt-val" id="summaryBasePrice">$150.00 × 1</span>
+        </div>
+
+        <div class="receipt-row">
+          <span>Subtotal</span>
+          <span class="receipt-val" id="summarySubtotal">$150.00</span>
+        </div>
+
+        <div class="receipt-row discount-row">
+          <span>Discount Applied (<span id="summaryDiscountPct">10</span>%)</span>
+          <span class="receipt-val discount-val" id="summaryDiscountAmt">-$15.00</span>
+        </div>
+
+        <div class="receipt-row">
+          <span>Taxable Value</span>
+          <span class="receipt-val" id="summaryTaxable">$135.00</span>
+        </div>
+
+        <div class="receipt-row">
+          <span>Tax / GST (<span id="summaryTaxPct">18</span>%)</span>
+          <span class="receipt-val" id="summaryTaxAmt">+$24.30</span>
+        </div>
+
+        <div class="receipt-row">
+          <span>Shipping Fee</span>
+          <span class="receipt-val" id="summaryShipping">$0.00</span>
+        </div>
+
+        <div class="receipt-total">
+          <div>
+            <div class="receipt-total-label">Estimated Total</div>
+            <small style="color: var(--text-subtle); font-size: 0.8rem;">Includes discounts, tax & freight</small>
+          </div>
+          <div class="receipt-total-amount" id="summaryGrandTotal">$159.30</div>
+        </div>
+
+        <div class="action-buttons">
+          <button type="button" class="btn-primary" id="btnAddToCart">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            Add to Itemized Bill
+          </button>
+          <button type="button" class="btn-secondary" id="btnPrintReceipt">
+            🖨️ Print / Export Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-item Cart / Bill Section -->
+    <div class="card cart-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h2 class="card-title" style="margin-bottom: 0;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          Itemized Order Sheet (<span id="cartCount">0</span> Items)
+        </h2>
+        <button type="button" class="btn-secondary" id="btnClearCart" style="padding: 6px 14px; font-size: 0.85rem;">Clear All</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Discount</th>
+              <th>Tax</th>
+              <th>Net Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="cartTableBody">
+            <tr>
+              <td colspan="8" class="empty-cart-msg">No items added to the bill yet. Configure an item above and click "Add to Itemized Bill".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="cartCumulativeBox" style="display: none; margin-top: 20px; text-align: right; border-top: 1px solid var(--border-color); padding-top: 15px;">
+        <span style="color: var(--text-muted); font-size: 1.1rem; font-weight: 600; margin-right: 15px;">Cumulative Bill Total:</span>
+        <span id="cartCumulativeTotal" style="font-size: 1.8rem; font-weight: 800; color: #38bdf8;">$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Item added to bill!</div>
+
+  <script>
+    // State management
+    let state = {
+      productName: 'Custom Gadget',
+      unitPrice: 150.00,
+      quantity: 1,
+      discountPercent: 10,
+      promoDiscountPercent: 0,
+      taxRate: 18,
+      shipping: 0,
+      currency: '$',
+      cart: []
+    };
+
+    // Coupons definition
+    const PROMO_CODES = {
+      'SUPER20': 20,
+      'WELCOME50': 50,
+      'STUDENT15': 15,
+      'FREESHIP': 'freeship'
+    };
+
+    // DOM Elements
+    const productSelect = document.getElementById('productSelect');
+    const productName = document.getElementById('productName');
+    const unitPrice = document.getElementById('unitPrice');
+    const currencySelect = document.getElementById('currencySelect');
+    const currencyPrefix = document.getElementById('currencyPrefix');
+    const quantity = document.getElementById('quantity');
+    const btnQtyMinus = document.getElementById('btnQtyMinus');
+    const btnQtyPlus = document.getElementById('btnQtyPlus');
+    const discountPercent = document.getElementById('discountPercent');
+    const discountPills = document.querySelectorAll('.pill-btn');
+    const couponCode = document.getElementById('couponCode');
+    const btnApplyCoupon = document.getElementById('btnApplyCoupon');
+    const couponStatus = document.getElementById('couponStatus');
+    const taxRate = document.getElementById('taxRate');
+    const shippingType = document.getElementById('shippingType');
+
+    // Summary Elements
+    const summaryProductName = document.getElementById('summaryProductName');
+    const summaryBasePrice = document.getElementById('summaryBasePrice');
+    const summarySubtotal = document.getElementById('summarySubtotal');
+    const summaryDiscountPct = document.getElementById('summaryDiscountPct');
+    const summaryDiscountAmt = document.getElementById('summaryDiscountAmt');
+    const summaryTaxable = document.getElementById('summaryTaxable');
+    const summaryTaxPct = document.getElementById('summaryTaxPct');
+    const summaryTaxAmt = document.getElementById('summaryTaxAmt');
+    const summaryShipping = document.getElementById('summaryShipping');
+    const summaryGrandTotal = document.getElementById('summaryGrandTotal');
+    const btnAddToCart = document.getElementById('btnAddToCart');
+    const btnPrintReceipt = document.getElementById('btnPrintReceipt');
+    const btnClearCart = document.getElementById('btnClearCart');
+    const cartTableBody = document.getElementById('cartTableBody');
+    const cartCount = document.getElementById('cartCount');
+    const cartCumulativeBox = document.getElementById('cartCumulativeBox');
+    const cartCumulativeTotal = document.getElementById('cartCumulativeTotal');
+    const toast = document.getElementById('toast');
+
+    // Toast helper
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // Format money helper
+    function fmt(val) {
+      return state.currency + Number(val).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Calculation engine
+    function calculate() {
+      const price = parseFloat(unitPrice.value) || 0;
+      const qty = parseInt(quantity.value) || 1;
+      const baseDiscount = parseFloat(discountPercent.value) || 0;
+      const totalDiscountPct = Math.min(100, baseDiscount + state.promoDiscountPercent);
+      const taxPct = parseFloat(taxRate.value) || 0;
+      const shipCost = parseFloat(shippingType.value) || 0;
+
+      const subtotal = price * qty;
+      const discountVal = (subtotal * totalDiscountPct) / 100;
+      const taxableVal = Math.max(0, subtotal - discountVal);
+      const taxVal = (taxableVal * taxPct) / 100;
+      const grandTotal = taxableVal + taxVal + shipCost;
+
+      // Update summary UI
+      summaryProductName.textContent = productName.value || 'Custom Gadget';
+      summaryBasePrice.textContent = `${fmt(price)} × ${qty}`;
+      summarySubtotal.textContent = fmt(subtotal);
+      summaryDiscountPct.textContent = totalDiscountPct.toFixed(0);
+      summaryDiscountAmt.textContent = `-${fmt(discountVal)}`;
+      summaryTaxable.textContent = fmt(taxableVal);
+      summaryTaxPct.textContent = taxPct;
+      summaryTaxAmt.textContent = `+${fmt(taxVal)}`;
+      summaryShipping.textContent = shipCost === 0 ? 'FREE' : fmt(shipCost);
+      summaryGrandTotal.textContent = fmt(grandTotal);
+
+      return {
+        name: productName.value || 'Custom Gadget',
+        unitPrice: price,
+        quantity: qty,
+        subtotal,
+        discountPct: totalDiscountPct,
+        discountVal,
+        taxableVal,
+        taxPct,
+        taxVal,
+        shipping: shipCost,
+        grandTotal
+      };
+    }
+
+    // Product Select Preset Handler
+    productSelect.addEventListener('change', (e) => {
+      const selectedOption = e.target.selectedOptions[0];
+      if (e.target.value === 'custom') {
+        productName.value = 'Custom Gadget';
+        unitPrice.value = 150;
+      } else {
+        const cleanName = selectedOption.textContent.split('(')[0].trim().replace(/^[^\w\s]+/, '').trim();
+        productName.value = cleanName;
+        unitPrice.value = selectedOption.getAttribute('data-price');
+      }
+      calculate();
+    });
+
+    // Inputs listeners
+    productName.addEventListener('input', calculate);
+    unitPrice.addEventListener('input', calculate);
+    
+    currencySelect.addEventListener('change', (e) => {
+      state.currency = e.target.value;
+      currencyPrefix.textContent = state.currency;
+      calculate();
+      renderCart();
+    });
+
+    // Quantity Stepper
+    btnQtyMinus.addEventListener('click', () => {
+      let q = parseInt(quantity.value) || 1;
+      if (q > 1) {
+        quantity.value = q - 1;
+        calculate();
+      }
+    });
+
+    btnQtyPlus.addEventListener('click', () => {
+      let q = parseInt(quantity.value) || 1;
+      quantity.value = q + 1;
+      calculate();
+    });
+
+    quantity.addEventListener('input', () => {
+      if (quantity.value < 1) quantity.value = 1;
+      calculate();
+    });
+
+    // Discount Pills
+    discountPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        discountPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        discountPercent.value = pill.getAttribute('data-val');
+        calculate();
+      });
+    });
+
+    discountPercent.addEventListener('input', () => {
+      const val = discountPercent.value;
+      discountPills.forEach(p => {
+        if (p.getAttribute('data-val') === val) {
+          p.classList.add('active');
+        } else {
+          p.classList.remove('active');
+        }
+      });
+      calculate();
+    });
+
+    // Coupon Code Apply
+    btnApplyCoupon.addEventListener('click', () => {
+      const code = couponCode.value.trim().toUpperCase();
+      if (!code) {
+        couponStatus.textContent = 'Please enter a code.';
+        couponStatus.style.color = 'var(--danger)';
+        return;
+      }
+
+      if (PROMO_CODES[code]) {
+        if (PROMO_CODES[code] === 'freeship') {
+          shippingType.value = "0";
+          couponStatus.textContent = '🎉 Coupon Applied: Free Shipping Unlocked!';
+          couponStatus.style.color = 'var(--success)';
+        } else {
+          state.promoDiscountPercent = PROMO_CODES[code];
+          couponStatus.textContent = `🎉 Coupon Applied: Extra ${state.promoDiscountPercent}% OFF!`;
+          couponStatus.style.color = 'var(--success)';
+        }
+      } else {
+        state.promoDiscountPercent = 0;
+        couponStatus.textContent = '❌ Invalid or expired coupon code.';
+        couponStatus.style.color = 'var(--danger)';
+      }
+      calculate();
+    });
+
+    taxRate.addEventListener('change', calculate);
+    shippingType.addEventListener('change', calculate);
+
+    // Cart Management
+    btnAddToCart.addEventListener('click', () => {
+      const item = calculate();
+      state.cart.push({
+        id: Date.now(),
+        ...item
+      });
+      renderCart();
+      showToast(`Added "${item.name}" to the bill!`);
+    });
+
+    function renderCart() {
+      cartCount.textContent = state.cart.length;
+
+      if (state.cart.length === 0) {
+        cartTableBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-cart-msg">No items added to the bill yet. Configure an item above and click "Add to Itemized Bill".</td>
+          </tr>
+        `;
+        cartCumulativeBox.style.display = 'none';
+        return;
+      }
+
+      let totalCumulative = 0;
+      cartTableBody.innerHTML = state.cart.map((it, idx) => {
+        totalCumulative += it.grandTotal;
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="item-name">${it.name}</td>
+            <td>${fmt(it.unitPrice)}</td>
+            <td>${it.quantity}</td>
+            <td style="color: var(--success);">${it.discountPct}% (-${fmt(it.discountVal)})</td>
+            <td>${it.taxPct}% (+${fmt(it.taxVal)})</td>
+            <td style="font-weight: 700; color: #fff;">${fmt(it.grandTotal)}</td>
+            <td><button class="btn-delete" onclick="removeItem(${it.id})">Remove</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      cartCumulativeBox.style.display = 'block';
+      cartCumulativeTotal.textContent = fmt(totalCumulative);
+    }
+
+    window.removeItem = function(id) {
+      state.cart = state.cart.filter(item => item.id !== id);
+      renderCart();
+      showToast('Item removed from bill');
+    };
+
+    btnClearCart.addEventListener('click', () => {
+      if (state.cart.length === 0) return;
+      if (confirm('Clear all items from the order sheet?')) {
+        state.cart = [];
+        renderCart();
+        showToast('Cart cleared!');
+      }
+    });
+
+    // Print Receipt
+    btnPrintReceipt.addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initialize calculation on page load
+    calculate();
+  </script>
+</body>
+</html>

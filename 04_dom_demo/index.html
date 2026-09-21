@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM Explanation & Interactive Demo | PBL Part 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(18, 24, 38, 0.9);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.12) 0px, transparent 45%);
+      color: var(--text-main);
+      padding: 30px 20px 80px;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #818cf8;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Explanation Section */
+    .theory-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.85) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .theory-title {
+      font-size: 1.3rem;
+      color: #818cf8;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .theory-pill {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .theory-pill h4 {
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .theory-pill p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Buttons & Controls */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-accent {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.btn-accent:hover {
+      background: var(--accent);
+      color: #000;
+    }
+
+    /* Live Target Boxes */
+    .target-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 10px;
+      transition: var(--transition);
+    }
+
+    .highlighted {
+      border-color: #38bdf8 !important;
+      background: rgba(56, 189, 248, 0.15) !important;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .custom-gradient {
+      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%) !important;
+      color: #ffffff !important;
+      border-radius: 16px !important;
+      font-weight: bold;
+    }
+
+    /* Console Logger Output Panel */
+    .console-panel {
+      position: sticky;
+      top: 20px;
+    }
+
+    .console-box {
+      background: #050811;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .console-header {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .console-title {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .console-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+    }
+
+    .log-entry {
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 3px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      line-height: 1.4;
+    }
+
+    .log-entry.content-log { border-left-color: var(--accent); }
+    .log-entry.style-log   { border-left-color: var(--warning); }
+    .log-entry.attr-log    { border-left-color: var(--success); }
+
+    .log-time { color: var(--text-muted); font-size: 0.7rem; margin-bottom: 4px; }
+    .log-code { color: #38bdf8; word-break: break-all; }
+    .log-desc { color: #cbd5e1; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="badge">PBL Part 2 • Lab Experiment 04 • CO-1</div>
+      <h1>Document Object Model (DOM)</h1>
+      <p class="subtitle">Complete theoretical explanation and interactive demonstrations of dynamic Content, Style, and Attribute manipulation.</p>
+    </header>
+
+    <!-- Theoretical Explanation of DOM as required by Question 4 -->
+    <div class="theory-card">
+      <h2 class="theory-title">
+        📖 Explanation: What is the Document Object Model (DOM)?
+      </h2>
+      <p>
+        The <strong>Document Object Model (DOM)</strong> is a platform-independent application programming interface (API) that represents an HTML or XML document as a <strong>tree structure of objects (nodes)</strong>. When a web browser loads an HTML page, it constructs the DOM hierarchy where:
+      </p>
+
+      <div class="theory-grid">
+        <div class="theory-pill">
+          <h4>1. Document Node</h4>
+          <p>The root object (<code>window.document</code>) representing the entire web page. It serves as the primary entry point to access and query the DOM tree.</p>
+        </div>
+        <div class="theory-pill">
+          <h4>2. Element Nodes</h4>
+          <p>Every HTML tag (e.g. <code>&lt;div&gt;</code>, <code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;img&gt;</code>) is converted into an Element object with accessible properties and methods.</p>
+        </div>
+        <div class="theory-pill">
+          <h4>3. Dynamic Manipulation</h4>
+          <p>JavaScript interacts with the DOM to dynamically alter <strong>content</strong> (text & inner HTML), <strong>presentation styles</strong> (CSSOM), and <strong>tag attributes</strong> in real-time without reloading the page.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Demonstration Grid -->
+    <div class="main-grid">
+      <!-- Left Column: Hands-on Demonstrations -->
+      <div class="demo-cards">
+
+        <!-- DEMO 1: Dynamic Content Modification -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Demo 1: Dynamically Changing Content</h3>
+            <span class="badge-tag">textContent & innerHTML</span>
+          </div>
+
+          <div class="target-box" id="contentBox">
+            <h4 id="sampleHeading">Original Heading</h4>
+            <p id="sampleParagraph">This paragraph contains standard initial text node content.</p>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-accent" id="btnChangeText">Change textContent</button>
+            <button type="button" class="btn-accent" id="btnChangeHtml">Inject formatted innerHTML</button>
+            <button type="button" id="btnResetContent">Reset Content</button>
+          </div>
+        </div>
+
+        <!-- DEMO 2: Dynamic Style Modification -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Demo 2: Dynamically Changing Style</h3>
+            <span class="badge-tag">element.style & classList</span>
+          </div>
+
+          <div class="target-box" id="styleBox">
+            <p id="styleText">Watch this container's colors, borders, and CSS classes update live via JavaScript!</p>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" id="btnRandomColor">Change style.backgroundColor</button>
+            <button type="button" class="btn-primary" id="btnToggleClass">Toggle .highlighted Class</button>
+            <button type="button" class="btn-primary" id="btnToggleGradient">Toggle .custom-gradient Class</button>
+            <button type="button" id="btnResetStyle">Reset Style</button>
+          </div>
+        </div>
+
+        <!-- DEMO 3: Dynamic Attribute Modification -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Demo 3: Dynamically Changing Attributes</h3>
+            <span class="badge-tag">setAttribute, getAttribute & properties</span>
+          </div>
+
+          <div class="target-box" id="attributeBox" style="display: flex; flex-direction: column; gap: 10px;">
+            <input type="text" id="demoInput" placeholder="Initial placeholder attribute" style="background: rgba(15,23,42,0.8); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; color: white; outline: none;">
+            
+            <a id="demoLink" href="https://developer.mozilla.org" target="_blank" style="color: #38bdf8; font-size: 0.9rem;">🔗 MDN Web Docs (Current href: developer.mozilla.org)</a>
+
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+              Current Attribute State: <code id="attrStateDisplay" style="color: #a5b4fc;">disabled: false | title: None</code>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-accent" id="btnToggleDisabled">Toggle input 'disabled'</button>
+            <button type="button" class="btn-accent" id="btnChangePlaceholder">Modify placeholder attribute</button>
+            <button type="button" class="btn-accent" id="btnChangeLink">Change link 'href' to Node.js</button>
+            <button type="button" id="btnResetAttrs">Reset Attributes</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Live Code / Action Console Logger -->
+      <div class="console-panel">
+        <div class="console-box">
+          <div class="console-header">
+            <div class="console-title">
+              <span>⚡</span> DOM ACTION STREAM
+            </div>
+            <button type="button" id="btnClearLogs" style="padding: 4px 10px; font-size: 0.75rem;">Clear</button>
+          </div>
+
+          <div class="console-body" id="consoleBody">
+            <div class="log-entry">
+              <div class="log-time">System Ready</div>
+              <div class="log-code">window.addEventListener('DOMContentLoaded')</div>
+              <div class="log-desc">DOM Tree parsed. Click any button on the left to execute dynamic content, style, or attribute operations.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const consoleBody = document.getElementById('consoleBody');
+
+    // Logging utility
+    function logAction(code, desc, type = 'general') {
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}-log`;
+      const time = new Date().toLocaleTimeString();
+      entry.innerHTML = `
+        <div class="log-time">${time}</div>
+        <div class="log-code">${escapeHtml(code)}</div>
+        <div class="log-desc">${desc}</div>
+      `;
+      consoleBody.prepend(entry);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.getElementById('btnClearLogs').addEventListener('click', () => {
+      consoleBody.innerHTML = '';
+      logAction('console.clear()', 'Console logs cleared.');
+    });
+
+    // -------------------------------------------------------------
+    // DEMO 1: CONTENT MANIPULATION
+    // -------------------------------------------------------------
+    const heading = document.getElementById('sampleHeading');
+    const paragraph = document.getElementById('sampleParagraph');
+
+    document.getElementById('btnChangeText').addEventListener('click', () => {
+      heading.textContent = `⚡ Heading Updated (${new Date().toLocaleTimeString()})`;
+      logAction(
+        `heading.textContent = "⚡ Heading Updated..."`,
+        'Modified inner text node safely without re-parsing HTML tags.',
+        'content'
+      );
+    });
+
+    document.getElementById('btnChangeHtml').addEventListener('click', () => {
+      paragraph.innerHTML = `✨ <em>Rich HTML updated!</em> Includes a <mark style="background:#6366f1;color:#fff;padding:2px 6px;border-radius:4px;">highlighted badge</mark> and <strong>bold text</strong>.`;
+      logAction(
+        `paragraph.innerHTML = "✨ <em>Rich HTML updated!</em>..."`,
+        'Parsed and dynamically rendered new HTML child nodes into the DOM.',
+        'content'
+      );
+    });
+
+    document.getElementById('btnResetContent').addEventListener('click', () => {
+      heading.textContent = 'Original Heading';
+      paragraph.textContent = 'This paragraph contains standard initial text node content.';
+      logAction(
+        `heading.textContent = 'Original Heading'; paragraph.textContent = '...'`,
+        'Restored initial content values.',
+        'content'
+      );
+    });
+
+    // -------------------------------------------------------------
+    // DEMO 2: STYLE MANIPULATION
+    // -------------------------------------------------------------
+    const styleBox = document.getElementById('styleBox');
+
+    document.getElementById('btnRandomColor').addEventListener('click', () => {
+      const hue = Math.floor(Math.random() * 360);
+      const bg = `hsl(${hue}, 65%, 20%)`;
+      const border = `hsl(${hue}, 70%, 55%)`;
+      styleBox.style.backgroundColor = bg;
+      styleBox.style.borderColor = border;
+      logAction(
+        `styleBox.style.backgroundColor = '${bg}'; styleBox.style.borderColor = '${border}'`,
+        'Directly modified CSS Object Model (CSSOM) inline styles on element.',
+        'style'
+      );
+    });
+
+    document.getElementById('btnToggleClass').addEventListener('click', () => {
+      const active = styleBox.classList.toggle('highlighted');
+      logAction(
+        `styleBox.classList.toggle('highlighted') // -> Returns ${active}`,
+        `Toggled CSS class. ClassList is now: "${styleBox.className}"`,
+        'style'
+      );
+    });
+
+    document.getElementById('btnToggleGradient').addEventListener('click', () => {
+      const active = styleBox.classList.toggle('custom-gradient');
+      logAction(
+        `styleBox.classList.toggle('custom-gradient') // -> Returns ${active}`,
+        `Toggled gradient theme class on element.`,
+        'style'
+      );
+    });
+
+    document.getElementById('btnResetStyle').addEventListener('click', () => {
+      styleBox.className = 'target-box';
+      styleBox.style.backgroundColor = '';
+      styleBox.style.borderColor = '';
+      logAction(
+        `styleBox.className = 'target-box'; styleBox.removeAttribute('style')`,
+        'Cleared applied classes and inline style declarations.',
+        'style'
+      );
+    });
+
+    // -------------------------------------------------------------
+    // DEMO 3: ATTRIBUTE MANIPULATION
+    // -------------------------------------------------------------
+    const demoInput = document.getElementById('demoInput');
+    const demoLink = document.getElementById('demoLink');
+    const attrStateDisplay = document.getElementById('attrStateDisplay');
+
+    function updateAttrDisplay() {
+      attrStateDisplay.textContent = `disabled: ${demoInput.disabled} | placeholder: "${demoInput.placeholder}" | href: ${demoLink.getAttribute('href')}`;
+    }
+
+    document.getElementById('btnToggleDisabled').addEventListener('click', () => {
+      demoInput.disabled = !demoInput.disabled;
+      if (demoInput.disabled) {
+        demoInput.setAttribute('title', 'Input is currently disabled');
+      } else {
+        demoInput.removeAttribute('title');
+      }
+      updateAttrDisplay();
+      logAction(
+        `demoInput.disabled = ${demoInput.disabled}; demoInput.setAttribute('title', ...)`,
+        `Toggled HTML boolean attribute 'disabled'. State: ${demoInput.disabled}`,
+        'attr'
+      );
+    });
+
+    document.getElementById('btnChangePlaceholder').addEventListener('click', () => {
+      const newPlaceholder = `Updated at ${new Date().toLocaleTimeString()}: Enter username...`;
+      demoInput.setAttribute('placeholder', newPlaceholder);
+      updateAttrDisplay();
+      logAction(
+        `demoInput.setAttribute('placeholder', '${newPlaceholder}')`,
+        'Dynamically altered placeholder attribute using setAttribute().',
+        'attr'
+      );
+    });
+
+    document.getElementById('btnChangeLink').addEventListener('click', () => {
+      demoLink.setAttribute('href', 'https://nodejs.org');
+      demoLink.textContent = '🔗 Node.js Official Documentation (href: nodejs.org)';
+      updateAttrDisplay();
+      logAction(
+        `demoLink.setAttribute('href', 'https://nodejs.org')`,
+        'Updated target hyperlink address attribute.',
+        'attr'
+      );
+    });
+
+    document.getElementById('btnResetAttrs').addEventListener('click', () => {
+      demoInput.disabled = false;
+      demoInput.setAttribute('placeholder', 'Initial placeholder attribute');
+      demoInput.removeAttribute('title');
+      demoLink.setAttribute('href', 'https://developer.mozilla.org');
+      demoLink.textContent = '🔗 MDN Web Docs (Current href: developer.mozilla.org)';
+      updateAttrDisplay();
+      logAction(
+        `// Reset attributes to default states`,
+        'Restored initial attributes on input and link elements.',
+        'attr'
+      );
+    });
+  </script>
+</body>
+</html>
